@@ -17,6 +17,34 @@ which secret, and why a request fails on the `transparent` proxy path. This skil
 knowledge into an on-demand reference an agent can load while it works, and it fixes what the docs get wrong
 (see [Errata](#documentation-errata-fixed-by-this-skill)).
 
+## Prerequisites & install
+
+The `sbx` CLI and local sandbox compute are free, including commercially, and `sbx` **does not need Docker
+Desktop or Docker Engine** on the host.
+
+| Platform | Install `sbx` | Extra for **local** sandboxes |
+| --- | --- | --- |
+| macOS 14+ (Apple silicon) | `brew trust docker/tap` then `brew install docker/tap/sbx` | Nothing more |
+| Windows 11 (64-bit Intel/AMD) | `winget install -h Docker.sbx` (per-user, no admin), or the machine-wide MSI from the [releases page](https://github.com/docker/sbx-releases/releases) | Windows Hypervisor Platform, from an elevated PowerShell: `Enable-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform -All` |
+| Ubuntu 24.04+ | `curl -fsSL https://get.docker.com \| sudo SBX=1 sh` (Engine + `sbx`), or `REPO_ONLY=1` then `sudo apt install docker-sbx` | KVM available (`lsmod \| grep kvm`) and your user in the `kvm` group (`sudo usermod -aG kvm $USER`) |
+
+Notes: Ubuntu derivatives (Linux Mint, Pop!_OS) are not supported by the convenience script; local sandboxes
+inside a VM need nested virtualization; **cloud** sandboxes need `sbx` 0.45.0+ and no local virtualization at
+all.
+
+Then sign in and pick a network preset (the CLI asks at the first run in an interactive terminal; set it
+explicitly for scripts):
+
+```console
+$ sbx login                                    # browser OAuth; in CI: echo "$DOCKER_PAT" | sbx login --username <id> --password-stdin
+$ sbx policy init balanced                     # allow-all | balanced | deny-all
+$ sbx run --name my-sandbox claude             # first run pulls the agent image
+```
+
+More detail: the official [Install](https://docs.docker.com/ai/sandboxes/install/) and
+[Get started locally](https://docs.docker.com/ai/sandboxes/get-started/) pages — or the skill's own
+[Before the first run](skills/docker-sandboxes/references/cli.md#before-the-first-run) section.
+
 ## What's inside
 
 ```
